@@ -43,6 +43,8 @@
     box-shadow: 0 0 6px #10b981;
   }
   .menu-dot.show { display: block; }
+  .menu-dot.warn { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
+  
   .app-subtitle {
     text-align: center; font-size: 10px; color: #6b7280;
     margin-bottom: 10px; letter-spacing: 0.5px;
@@ -155,7 +157,6 @@
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(16, 185, 129, 0.25);
     animation: modalPop .5s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
-  /* Отдельный стиль для рамки "Все время" */
   .year-modal-card.alltime {
     border-color: rgba(245, 158, 11, 0.45);
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(245, 158, 11, 0.25);
@@ -192,7 +193,6 @@
   }
   .year-modal-close:active { transform: scale(0.9); }
 
-  /* Стили для списка годов */
   .year-btn {
     padding: 12px;
     background: #374151;
@@ -245,14 +245,20 @@
 
   .menu-actions { display: flex; flex-direction: column; gap: 8px; }
   .menu-action {
-    display: flex; align-items: center; gap: 12px;
+    display: flex; align-items: center; justify-content: space-between;
     padding: 14px 16px; background: #374151; border: none;
     border-radius: 12px; color: #f3f4f6; font-size: 15px; font-weight: 600;
-    font-family: inherit; cursor: pointer; text-align: left;
+    font-family: inherit; cursor: pointer; text-align: left; width: 100%;
   }
   .menu-action:active { transform: scale(0.98); }
+  .menu-action .menu-left { display: flex; align-items: center; gap: 12px; }
   .menu-action .menu-icon { font-size: 20px; }
+  .menu-action .menu-status { font-size: 11px; color: #9ca3af; font-weight: 500; }
+  
   .menu-action.danger { background: #7f1d1d; color: #fecaca; }
+  .menu-action.warning { background: #78350f; border: 1px solid #b45309; color: #fef08a; }
+  .menu-action.warning .menu-status { color: #fcd34d; }
+  
   .menu-hint {
     margin-top: 10px; padding: 10px 12px;
     background: rgba(245, 158, 11, 0.1);
@@ -270,7 +276,7 @@
       <span class="menu-dot" id="menuDot"></span>☰
     </button>
   </div>
-  <div class="app-subtitle">учёт рабочих дней и часов · v1.8</div>
+  <div class="app-subtitle">учёт рабочих дней и часов · v2.1</div>
 
   <header>
     <button class="nav-btn" id="prev">‹</button>
@@ -359,12 +365,20 @@
   <div class="sheet">
     <div class="sheet-title"><b>Данные графика</b></div>
     <div class="menu-actions">
-      <button class="menu-action" id="btnAllTime"><span class="menu-icon">📊</span>Итоги за всё время</button>
-      <button class="menu-action" id="btnYearStats"><span class="menu-icon">📅</span>Итоги за год</button>
-      <button class="menu-action" id="btnExport"><span class="menu-icon">📤</span>Сохранить бэкап</button>
-      <button class="menu-action" id="btnRestore"><span class="menu-icon">📥</span>Восстановить из файла</button>
-      <button class="menu-action" id="btnAutoBackup"><span class="menu-icon">⚡</span>Включить автобэкап</button>
-      <button class="menu-action danger" id="btnClear"><span class="menu-icon">🗑</span>Сбросить все отметки</button>
+      <button class="menu-action" id="btnAllTime"><div class="menu-left"><span class="menu-icon">📊</span>Итоги за всё время</div></button>
+      <button class="menu-action" id="btnYearStats"><div class="menu-left"><span class="menu-icon">📅</span>Итоги за год</div></button>
+      
+      <button class="menu-action" id="btnAutoBackup">
+        <div class="menu-left">
+          <span class="menu-icon" id="autoIcon">⚡</span>
+          <span id="autoText">Включить автобэкап</span>
+        </div>
+        <div class="menu-status" id="autoStatus"></div>
+      </button>
+      
+      <button class="menu-action" id="btnExport"><div class="menu-left"><span class="menu-icon">📤</span>Сохранить бэкап вручную</div></button>
+      <button class="menu-action" id="btnRestore"><div class="menu-left"><span class="menu-icon">📥</span>Восстановить из файла</div></button>
+      <button class="menu-action danger" id="btnClear"><div class="menu-left"><span class="menu-icon">🗑</span>Сбросить все отметки</div></button>
     </div>
     <div class="menu-hint" id="menuHint"></div>
     <div class="close-row"><button id="menuClose">Закрыть</button></div>
@@ -414,6 +428,8 @@
   var DB_STORE = 'handles';
   var BK_KEY = 'file';
   var autoHandle = null;
+  var autoPermission = 'prompt'; // 'granted', 'prompt', 'denied', 'none'
+  var lastBackupTime = null;
   var backupTimer = null;
 
   function openDB() {
@@ -454,12 +470,81 @@
     if (text) { el.textContent = text; el.classList.add('show'); }
     else { el.textContent = ''; el.classList.remove('show'); }
   }
-  function updateDot() {
+
+  function updateAutoBackupUI() {
+    var btn = document.getElementById('btnAutoBackup');
+    var text = document.getElementById('autoText');
+    var status = document.getElementById('autoStatus');
     var dot = document.getElementById('menuDot');
-    if (!autoHandle) { dot.classList.remove('show'); return; }
+    var icon = document.getElementById('autoIcon');
+
+    btn.classList.remove('warning');
+    dot.classList.remove('show', 'warn');
+
+    if (!autoHandle) {
+      icon.textContent = '⚡';
+      text.textContent = 'Включить автобэкап';
+      status.textContent = '';
+      return;
+    }
+
+    if (autoPermission === 'granted') {
+      icon.textContent = '✅';
+      text.textContent = 'Автобэкап включен';
+      if (lastBackupTime) {
+        var diff = Math.round((Date.now() - lastBackupTime) / 60000);
+        if (diff < 1) status.textContent = 'сохр. только что';
+        else if (diff < 60) status.textContent = 'сохр. ' + diff + ' мин назад';
+        else status.textContent = 'сохр. ' + Math.round(diff/60) + ' ч назад';
+      } else {
+        status.textContent = 'ожидание';
+      }
+      dot.classList.add('show');
+    } else if (autoPermission === 'denied') {
+      icon.textContent = '🚫';
+      text.textContent = 'Автобэкап отключен';
+      status.textContent = 'нажмите, чтобы включить';
+      btn.classList.add('warning');
+      dot.classList.add('show', 'warn');
+    } else {
+      icon.textContent = '⚠️';
+      text.textContent = 'Восстановить доступ';
+      status.textContent = 'требуется 1 клик';
+      btn.classList.add('warning');
+      dot.classList.add('show', 'warn');
+    }
+  }
+
+  function checkPermission() {
+    if (!autoHandle) {
+      autoPermission = 'none';
+      updateAutoBackupUI();
+      return;
+    }
     autoHandle.queryPermission({ mode: 'readwrite' }).then(function (p) {
-      dot.classList.toggle('show', p === 'granted');
-    }).catch(function () { dot.classList.remove('show'); });
+      autoPermission = p;
+      updateAutoBackupUI();
+    }).catch(function () {
+      autoPermission = 'none';
+      updateAutoBackupUI();
+    });
+  }
+
+  // ФУНКЦИЯ АВТО-ЗАПРОСА (Срабатывает при первом тапе по экрану)
+  function requestPermissionIfNeeded() {
+    if (!autoHandle || autoPermission === 'granted' || autoPermission === 'denied' || autoPermission === 'none') return;
+    
+    // Если мы тут, значит статус 'prompt'. Запрашиваем разрешение.
+    autoHandle.requestPermission({ mode: 'readwrite' }).then(function (p) {
+      autoPermission = p;
+      if (p === 'granted') {
+        writeToHandle(autoHandle, buildBackup()).then(function() {
+           lastBackupTime = Date.now();
+           updateAutoBackupUI();
+        });
+      }
+      updateAutoBackupUI();
+    }).catch(function() {});
   }
 
   function buildBackup() {
@@ -484,15 +569,21 @@
       return w.write(text).then(function () { return w.close(); });
     });
   }
+  
   function autoBackupWrite() {
-    if (!autoHandle) return;
+    if (!autoHandle || autoPermission !== 'granted') return;
     clearTimeout(backupTimer);
     backupTimer = setTimeout(function () {
-      autoHandle.queryPermission({ mode: 'readwrite' }).then(function (p) {
-        if (p === 'granted') return writeToHandle(autoHandle, buildBackup());
-      }).catch(function () {});
+      writeToHandle(autoHandle, buildBackup()).then(function() {
+        lastBackupTime = Date.now();
+        updateAutoBackupUI();
+      }).catch(function() {
+        autoPermission = 'prompt';
+        updateAutoBackupUI();
+      });
     }, 500);
   }
+  
   function persist() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
     autoBackupWrite();
@@ -500,7 +591,7 @@
 
   function enableAutoBackup() {
     if (!window.showSaveFilePicker) {
-      setHint('⚠ Автобэкап работает в Chrome (Android/ПК). Пользуйся «Сохранить/Восстановить».');
+      setHint('⚠ Автобэкап работает в Chrome (Android/ПК). Пользуйся ручным сохранением.');
       return;
     }
     window.showSaveFilePicker({
@@ -510,12 +601,32 @@
       return writeToHandle(handle, buildBackup()).then(function () {
         return idbSave(handle).then(function () {
           autoHandle = handle;
-          updateDot();
-          setHint('✅ Автобэкап включён. Все изменения сохраняются в «' + handle.name + '».');
+          autoPermission = 'granted';
+          lastBackupTime = Date.now();
+          updateAutoBackupUI();
+          setHint('✅ Автобэкап включён. Изменения пишутся в «' + handle.name + '».');
         });
       });
     }).catch(function (e) {
       if (e.name !== 'AbortError') setHint('⚠ Ошибка: ' + e.message);
+    });
+  }
+
+  function requestAccess() {
+    autoHandle.requestPermission({ mode: 'readwrite' }).then(function (p) {
+      autoPermission = p;
+      if (p === 'granted') {
+        writeToHandle(autoHandle, buildBackup()).then(function() {
+          lastBackupTime = Date.now();
+          updateAutoBackupUI();
+          setHint('✅ Доступ восстановлен! Изменения снова сохраняются.');
+        });
+      } else {
+        updateAutoBackupUI();
+        setHint('⚠ Доступ не предоставлен. Автобэкап приостановлен.');
+      }
+    }).catch(function (e) {
+      setHint('⚠ Ошибка доступа: ' + e.message);
     });
   }
 
@@ -526,6 +637,8 @@
       return p;
     }).then(function (p) {
       if (p !== 'granted') return false;
+      autoPermission = 'granted';
+      updateAutoBackupUI();
       return autoHandle.getFile().then(function (f) { return f.text(); }).then(function (txt) {
         var marks = extractMarks(JSON.parse(txt));
         if (!marks) return false;
@@ -541,14 +654,13 @@
   function exportBackup() {
     var blob = new Blob([buildBackup()], { type: 'application/json' });
     var a = document.createElement('a');
-    var d = new Date();
     a.href = URL.createObjectURL(blob);
-    a.download = 'schedule-backup-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
+    a.download = 'schedule-backup.json';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    setHint('✅ Бэкап сохранён в загрузки.');
+    setHint('✅ Файл schedule-backup.json сохранен в Загрузки.');
   }
 
   // ================== Кнопки меню ==================
@@ -576,7 +688,7 @@
     }
     var yearList = document.getElementById('yearList');
     yearList.innerHTML = '';
-    var sortedYears = Object.keys(years).sort().reverse(); // новые сверху
+    var sortedYears = Object.keys(years).sort().reverse();
     
     if (sortedYears.length === 0) {
       yearList.innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;font-size:14px;">Нет отмеченных дней</div>';
@@ -620,17 +732,23 @@
 
   document.getElementById('btnExport').addEventListener('click', exportBackup);
 
+  document.getElementById('btnAutoBackup').addEventListener('click', function () {
+    setHint('');
+    if (!autoHandle) {
+      enableAutoBackup();
+    } else if (autoPermission !== 'granted') {
+      requestAccess();
+    } else {
+      exportBackup();
+    }
+  });
+
   document.getElementById('btnRestore').addEventListener('click', function () {
     setHint('');
     tryRestoreFromHandle().then(function (ok) {
       if (ok) return;
       document.getElementById('importFile').click();
     });
-  });
-
-  document.getElementById('btnAutoBackup').addEventListener('click', function () {
-    setHint('');
-    enableAutoBackup();
   });
 
   document.getElementById('btnClear').addEventListener('click', function () {
@@ -665,7 +783,9 @@
 
   document.getElementById('menuBtn').addEventListener('click', function () {
     setHint('');
+    checkPermission();
     menuOverlay.classList.add('show');
+    requestPermissionIfNeeded(); // Запрос при клике на меню
   });
   document.getElementById('menuClose').addEventListener('click', function () {
     menuOverlay.classList.remove('show');
@@ -674,7 +794,14 @@
     if (e.target === menuOverlay) menuOverlay.classList.remove('show');
   });
 
-  idbLoad().then(function (h) { autoHandle = h; updateDot(); });
+  idbLoad().then(function (h) { 
+    autoHandle = h; 
+    checkPermission(); 
+  });
+
+  // Глобальный слушатель: как только тапаем в любом месте, просим доступ (если надо)
+  document.addEventListener('touchstart', requestPermissionIfNeeded, { once: true, passive: true });
+  document.addEventListener('mousedown', requestPermissionIfNeeded, { once: true });
 
   // ================== Календарь ==================
   function yearStats(y) {
@@ -751,7 +878,6 @@
     var isDec31Marked = (data[dec31Key] === 'work' || data[dec31Key] === 'off');
     var isTodayDec31 = (today.getFullYear() === y && today.getMonth() === 11 && today.getDate() === 31);
 
-    // Если 31 декабря отмечено ИЛИ сегодня 31 декабря - показываем карточку
     if (isDec31Marked || isTodayDec31) {
       var ys = yearStats(y);
       fillYearCard(y, ys);
@@ -764,7 +890,6 @@
         yearCard.classList.add('pop');
       }
     } else {
-      // В новом году или если 31 дек не отмечено - скрываем карточку
       yearCard.style.display = 'none';
     }
     initialRender = false;
