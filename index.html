@@ -28,23 +28,23 @@
   .app {
     max-width: 500px;
     margin: 0 auto;
-    padding: 12px;
-    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    padding: 10px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
   .app-title {
     text-align: center;
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 800;
     letter-spacing: 1px;
     color: #f59e0b;
-    padding: 8px 0 4px;
+    padding: 6px 0 2px;
     text-transform: uppercase;
   }
   .app-subtitle {
     text-align: center;
-    font-size: 11px;
+    font-size: 10px;
     color: #6b7280;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     letter-spacing: 0.5px;
   }
   header {
@@ -52,10 +52,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 4px 4px 14px;
+    padding: 2px 2px 10px;
   }
   .month-title {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
     text-transform: capitalize;
     text-align: center;
@@ -65,9 +65,9 @@
     background: #1f2937;
     border: none;
     color: #f3f4f6;
-    width: 44px; height: 44px;
-    border-radius: 12px;
-    font-size: 20px;
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    font-size: 18px;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     transition: background .15s;
@@ -76,26 +76,26 @@
   .weekdays {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
-    margin-bottom: 6px;
+    gap: 5px;
+    margin-bottom: 5px;
   }
   .weekdays div {
     text-align: center;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     color: #9ca3af;
-    padding: 4px 0;
+    padding: 3px 0;
     text-transform: uppercase;
   }
   .weekdays .we { color: #f87171; }
   .grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 6px;
+    gap: 5px;
   }
   .day {
     aspect-ratio: 1 / 1;
-    border-radius: 12px;
+    border-radius: 10px;
     background: rgba(255,255,255,0.04);
     border: 1px solid rgba(255,255,255,0.06);
     display: flex;
@@ -105,7 +105,7 @@
     cursor: pointer;
     position: relative;
     transition: transform .1s, background .2s;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
   }
   .day:active { transform: scale(0.92); }
@@ -114,61 +114,184 @@
   .day.work { background: #f59e0b; color: #1f2937; border-color: #f59e0b; }
   .day.off { background: #10b981; color: #052e1a; border-color: #10b981; }
   .day .num { line-height: 1; }
-  .day .tag {
-    font-size: 9px;
-    font-weight: 700;
-    margin-top: 2px;
-    letter-spacing: .5px;
-    opacity: 0.85;
+  .day .tag { font-size: 8px; font-weight: 700; margin-top: 1px; letter-spacing: .5px; opacity: 0.85; }
+
+  /* ── Рамка №1: статистика месяца ── */
+  .month-card {
+    margin-top: 10px;
+    padding: 10px;
+    background: #1f2937;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 12px;
   }
   .stats {
     display: flex;
     justify-content: space-around;
-    margin-top: 16px;
-    padding: 12px;
-    background: #1f2937;
-    border-radius: 14px;
-    font-size: 14px;
+    gap: 2px;
   }
-  .stat { text-align: center; }
-  .stat .val { font-size: 20px; font-weight: 700; display: block; }
+  .stat { text-align: center; flex: 1; min-width: 0; }
+  .stat .val {
+    font-size: 19px;
+    font-weight: 800;
+    display: block;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
   .stat.work .val { color: #f59e0b; }
   .stat.off .val { color: #10b981; }
-  .stat .lbl { font-size: 11px; color: #9ca3af; text-transform: uppercase; }
-  .summary {
-    margin-top: 10px;
-    padding: 16px;
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-    border-radius: 14px;
-    color: #1f2937;
+  .stat .lbl {
+    font-size: 9px;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    display: block;
+    margin-top: 2px;
+  }
+  .month-earned {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    text-align: center;
+    font-size: 11px;
+    color: #d1d5db;
+    line-height: 1.4;
+  }
+  .month-earned .earned-label { color: #9ca3af; }
+  .month-earned .earned-main {
+    color: #f59e0b;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .month-earned .earned-sep { color: #6b7280; margin: 0 4px; }
+  .month-earned .earned-sub { color: #9ca3af; }
+
+  /* ── Общие карточки ── */
+  .card {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: #1f2937;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #9ca3af;
+    margin-bottom: 5px;
+  }
+  .card .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 3px 0;
+    font-size: 13px;
+    color: #d1d5db;
+  }
+  .card .row b {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f3f4f6;
+    font-variant-numeric: tabular-nums;
+  }
+  .card.alltime { border-color: rgba(245, 158, 11, 0.28); }
+  .card.alltime .row b { color: #f59e0b; }
+  .card.year { border-color: rgba(16, 185, 129, 0.3); }
+  .card.year .row b { color: #34d399; }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0)    scale(1); }
+  }
+  .card.year.pop { animation: popIn .38s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+  /* ── Модалка итогов года + салют ── */
+  #fireworksCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 190;
+    pointer-events: none;
+    display: none;
+    background: rgba(17, 24, 39, 0.55);
+  }
+  #fireworksCanvas.show { display: block; }
+
+  .year-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 24px;
+  }
+  .year-modal-overlay.show { display: flex; }
+
+  .year-modal-card {
+    position: relative;
+    background: #1f2937;
+    border: 1.5px solid rgba(16, 185, 129, 0.45);
+    border-radius: 16px;
+    padding: 20px 18px 14px;
+    width: 100%;
+    max-width: 320px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(16, 185, 129, 0.25);
+    animation: modalPop .5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes modalPop {
+    0%   { opacity: 0; transform: scale(0.5) rotate(-6deg); }
+    60%  { opacity: 1; transform: scale(1.05) rotate(2deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0); }
+  }
+  .year-modal-card .card-title {
+    font-size: 12px;
+    color: #34d399;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .year-modal-card .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6px 0;
+    font-size: 14px;
+    color: #d1d5db;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .year-modal-card .row:last-of-type { border-bottom: none; }
+  .year-modal-card .row b {
+    font-size: 18px;
+    font-weight: 800;
+    color: #34d399;
+    font-variant-numeric: tabular-nums;
+  }
+  .year-modal-close {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #ef4444;
+    color: white;
+    border: 2px solid #111827;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(239, 68, 68, 0.5);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
-  }
-  .summary .label {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    opacity: 0.85;
-  }
-  .summary .hint {
-    font-size: 10px;
-    margin-top: 2px;
-    opacity: 0.7;
-    font-weight: 500;
-  }
-  .summary .hours {
-    font-size: 32px;
-    font-weight: 800;
+    justify-content: center;
     line-height: 1;
+    padding: 0;
   }
-  .summary .hours small {
-    font-size: 14px;
-    font-weight: 600;
-    margin-left: 2px;
-  }
+  .year-modal-close:active { transform: scale(0.9); }
+
+  /* ── Sheet отметок ── */
   .overlay {
     position: fixed; inset: 0;
     background: rgba(0,0,0,0.6);
@@ -251,21 +374,54 @@
 
   <div class="grid" id="grid"></div>
 
-  <div class="stats">
-    <div class="stat work"><span class="val" id="countWork">0</span><span class="lbl">Рабочих</span></div>
-    <div class="stat off"><span class="val" id="countOff">0</span><span class="lbl">Выходных</span></div>
-    <div class="stat"><span class="val" id="countLeft">0</span><span class="lbl">Без метки</span></div>
+  <!-- Рамка №1: статистика месяца -->
+  <div class="month-card">
+    <div class="stats">
+      <div class="stat work"><span class="val" id="statHours">0</span><span class="lbl">раб. часов</span></div>
+      <div class="stat work"><span class="val" id="statWork">0</span><span class="lbl">раб. дней</span></div>
+      <div class="stat off"><span class="val" id="statOff">0</span><span class="lbl">выходных</span></div>
+      <div class="stat"><span class="val" id="statLeft">0</span><span class="lbl">без отм.</span></div>
+    </div>
+    <div class="month-earned">
+      <span class="earned-label">Заработано / мес.:</span>
+      <span class="earned-main" id="monthEarned">0 ₽</span>
+      <span class="earned-sep">/</span>
+      <span class="earned-sub" id="earnedSub">≈ 2 080 ₽ в смену</span>
+    </div>
   </div>
 
-  <div class="summary">
-    <div>
-      <div class="label">Итого раб. часов</div>
-      <div class="hint">1 смена = 11 ч (9:00–20:00)</div>
-    </div>
-    <div class="hours"><span id="totalHours">0</span><small>ч</small></div>
+  <!-- Рамка №2: итого за всё время -->
+  <div class="card alltime">
+    <div class="card-title">Итого за всё время</div>
+    <div class="row"><span>Рабочих смен</span><b id="allShifts">0</b></div>
+    <div class="row"><span>Отработано часов</span><b id="allHours">0 ч</b></div>
+    <div class="row"><span>Заработано</span><b id="allEarned">0 ₽</b></div>
+  </div>
+
+  <!-- Рамка №3: итоги за год (в обычном месте) -->
+  <div class="card year" id="yearCard" style="display:none">
+    <div class="card-title" id="yearTitle">Итоги за год</div>
+    <div class="row"><span>Рабочих смен</span><b id="yearShifts">0</b></div>
+    <div class="row"><span>Выходных</span><b id="yearOff">0</b></div>
+    <div class="row"><span>Заработано</span><b id="yearEarned">0 ₽</b></div>
   </div>
 </div>
 
+<!-- Салют -->
+<canvas id="fireworksCanvas"></canvas>
+
+<!-- Модалка итогов года -->
+<div class="year-modal-overlay" id="yearModalOverlay">
+  <div class="year-modal-card">
+    <button class="year-modal-close" id="yearModalClose" aria-label="Закрыть">✕</button>
+    <div class="card-title" id="yearModalTitle">Итоги за год</div>
+    <div class="row"><span>Рабочих смен</span><b id="ymYearShifts">0</b></div>
+    <div class="row"><span>Выходных</span><b id="ymYearOff">0</b></div>
+    <div class="row"><span>Заработано</span><b id="ymYearEarned">0 ₽</b></div>
+  </div>
+</div>
+
+<!-- Sheet отметок -->
 <div class="overlay" id="overlay">
   <div class="sheet">
     <div class="sheet-title" id="sheetTitle"></div>
@@ -280,8 +436,15 @@
 
 <script>
 (function () {
-  var STORAGE_KEY = 'wb_schedule_v1';
+  var STORAGE_KEY = 'wb_schedule_v1';   // не меняем — данные сохранятся!
   var HOURS_PER_SHIFT = 11;
+
+  /* ── Зарплата ─────────────────────────────────────────────── */
+  var SALARY_PER_MONTH = 31195;
+  var NORM_SHIFTS_PER_MONTH = 15;
+  var PAY_PER_SHIFT = SALARY_PER_MONTH / NORM_SHIFTS_PER_MONTH;
+  /* ─────────────────────────────────────────────────────────── */
+
   var MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь',
                 'Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 
@@ -296,9 +459,47 @@
   var monthTitle = document.getElementById('monthTitle');
   var overlay = document.getElementById('overlay');
   var sheetTitle = document.getElementById('sheetTitle');
+  var yearCard = document.getElementById('yearCard');
+
+  var prevYearComplete = {};   // { '2025': true/false }
+  var initialRender = true;
+  var modalShowing = false;
+  var fireworksStopFn = null;
 
   function pad(n) { return String(n).padStart(2, '0'); }
   function keyFor(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+  function fmtNum(n) { return Math.round(n).toLocaleString('ru-RU'); }
+  function fmtMoney(n) { return fmtNum(n) + ' ₽'; }
+
+  document.getElementById('earnedSub').textContent =
+    '≈ ' + fmtNum(PAY_PER_SHIFT) + ' ₽ в смену';
+
+  function yearStats(y) {
+    var work = 0, off = 0, total = 0;
+    for (var m = 0; m < 12; m++) {
+      var dim = new Date(y, m + 1, 0).getDate();
+      for (var d = 1; d <= dim; d++) {
+        total++;
+        var s = data[keyFor(y, m, d)];
+        if (s === 'work') work++;
+        else if (s === 'off') off++;
+      }
+    }
+    return { work: work, off: off, total: total, complete: (work + off) === total };
+  }
+
+  function allWorkCount() {
+    var w = 0;
+    for (var k in data) if (data[k] === 'work') w++;
+    return w;
+  }
+
+  function fillYearCard(y, ys) {
+    document.getElementById('yearTitle').textContent = 'Итоги за ' + y + ' год';
+    document.getElementById('yearShifts').textContent = fmtNum(ys.work);
+    document.getElementById('yearOff').textContent = fmtNum(ys.off);
+    document.getElementById('yearEarned').textContent = fmtMoney(ys.work * PAY_PER_SHIFT);
+  }
 
   function render() {
     var y = view.getFullYear();
@@ -343,12 +544,189 @@
       })(d);
     }
 
-    document.getElementById('countWork').textContent = work;
-    document.getElementById('countOff').textContent = off;
-    document.getElementById('countLeft').textContent = left;
-    document.getElementById('totalHours').textContent = work * HOURS_PER_SHIFT;
+    // Статистика месяца
+    document.getElementById('statHours').textContent = work * HOURS_PER_SHIFT;
+    document.getElementById('statWork').textContent = work;
+    document.getElementById('statOff').textContent = off;
+    document.getElementById('statLeft').textContent = left;
+    document.getElementById('monthEarned').textContent = fmtMoney(work * PAY_PER_SHIFT);
+
+    // Итого за всё время
+    var allWork = allWorkCount();
+    document.getElementById('allShifts').textContent = fmtNum(allWork);
+    document.getElementById('allHours').textContent = fmtNum(allWork * HOURS_PER_SHIFT) + ' ч';
+    document.getElementById('allEarned').textContent = fmtMoney(allWork * PAY_PER_SHIFT);
+
+    // Итоги за год
+    var ys = yearStats(y);
+    var wasComplete = !!prevYearComplete[y];
+
+    if (ys.complete) {
+      fillYearCard(y, ys);
+
+      if (!wasComplete && !initialRender) {
+        showYearModal(y, ys);
+      }
+
+      if (modalShowing) {
+        yearCard.style.display = 'none';
+      } else {
+        if (yearCard.style.display === 'none') {
+          yearCard.style.display = 'block';
+          yearCard.classList.remove('pop');
+          void yearCard.offsetWidth;
+          yearCard.classList.add('pop');
+        }
+      }
+      prevYearComplete[y] = true;
+    } else {
+      yearCard.style.display = 'none';
+      prevYearComplete[y] = false;
+    }
+
+    initialRender = false;
   }
 
+  /* ── Модалка итогов года + салют ─────────────────────────── */
+  function showYearModal(y, ys) {
+    modalShowing = true;
+    yearCard.style.display = 'none';
+
+    document.getElementById('yearModalTitle').textContent = 'Итоги за ' + y + ' год';
+    document.getElementById('ymYearShifts').textContent = fmtNum(ys.work);
+    document.getElementById('ymYearOff').textContent = fmtNum(ys.off);
+    document.getElementById('ymYearEarned').textContent = fmtMoney(ys.work * PAY_PER_SHIFT);
+
+    document.getElementById('yearModalOverlay').classList.add('show');
+    fireworksStopFn = startFireworks();
+  }
+
+  function closeYearModal() {
+    modalShowing = false;
+    document.getElementById('yearModalOverlay').classList.remove('show');
+    if (fireworksStopFn) { fireworksStopFn(); fireworksStopFn = null; }
+
+    render(); // покажет рамку в обычном месте с анимацией
+  }
+
+  document.getElementById('yearModalClose').addEventListener('click', closeYearModal);
+
+  /* ── Салют ───────────────────────────────────────────────── */
+  function startFireworks() {
+    var canvas = document.getElementById('fireworksCanvas');
+    var ctx = canvas.getContext('2d');
+    canvas.classList.add('show');
+
+    var W, H, dpr;
+    function resize() {
+      dpr = window.devicePixelRatio || 1;
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      canvas.style.width = W + 'px';
+      canvas.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    var particles = [];
+    var rockets = [];
+    var animId = null;
+    var frame = 0;
+    var colors = ['#f59e0b', '#fbbf24', '#ef4444', '#10b981',
+                  '#3b82f6', '#a855f7', '#ec4899', '#ffffff'];
+
+    function launch() {
+      var x = W * (0.15 + Math.random() * 0.7);
+      var ty = H * (0.15 + Math.random() * 0.35);
+      var tx = x + (Math.random() - 0.5) * W * 0.25;
+      var frames = 45 + Math.random() * 20;
+      rockets.push({
+        x: x, y: H,
+        vx: (tx - x) / frames,
+        vy: (ty - H) / frames,
+        life: frames,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+
+    function explode(x, y, baseColor) {
+      var count = 55 + Math.floor(Math.random() * 40);
+      for (var i = 0; i < count; i++) {
+        var angle = (Math.PI * 2 * i) / count + Math.random() * 0.15;
+        var speed = 1.5 + Math.random() * 4.8;
+        particles.push({
+          x: x, y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 55 + Math.random() * 40,
+          maxLife: 95,
+          color: Math.random() < 0.3 ? colors[Math.floor(Math.random() * colors.length)] : baseColor,
+          size: 1.5 + Math.random() * 2.5
+        });
+      }
+    }
+
+    function tick() {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'rgba(17, 24, 39, 0.22)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+
+      frame++;
+      if (frame % 16 === 0 && rockets.length < 7) launch();
+
+      for (var i = rockets.length - 1; i >= 0; i--) {
+        var r = rockets[i];
+        r.x += r.vx;
+        r.y += r.vy;
+        r.life--;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+        if (r.life <= 0) {
+          explode(r.x, r.y, r.color);
+          rockets.splice(i, 1);
+        }
+      }
+
+      for (var j = particles.length - 1; j >= 0; j--) {
+        var p = particles[j];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        p.life--;
+
+        var alpha = Math.max(0, p.life / p.maxLife);
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+
+        if (p.life <= 0) particles.splice(j, 1);
+      }
+      ctx.globalAlpha = 1;
+
+      animId = requestAnimationFrame(tick);
+    }
+
+    animId = requestAnimationFrame(tick);
+
+    return function stop() {
+      if (animId) cancelAnimationFrame(animId);
+      window.removeEventListener('resize', resize);
+      ctx.clearRect(0, 0, W, H);
+      canvas.classList.remove('show');
+    };
+  }
+
+  /* ── Sheet ───────────────────────────────────────────────── */
   function openSheet(key, dayNum) {
     selectedKey = key;
     var parts = key.split('-');
@@ -388,7 +766,7 @@
 
   var touchX = null, touchY = null;
   document.addEventListener('touchstart', function (e) {
-    if (overlay.classList.contains('show')) return;
+    if (overlay.classList.contains('show') || modalShowing) return;
     touchX = e.touches[0].clientX;
     touchY = e.touches[0].clientY;
   }, { passive: true });
