@@ -276,7 +276,7 @@
       <span class="menu-dot" id="menuDot"></span>☰
     </button>
   </div>
-  <div class="app-subtitle">учёт рабочих дней и часов · v2.1</div>
+  <div class="app-subtitle">учёт рабочих дней и часов · v2.2</div>
 
   <header>
     <button class="nav-btn" id="prev">‹</button>
@@ -453,6 +453,16 @@
       });
     });
   }
+  function idbDelete() {
+    return openDB().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).delete(BK_KEY);
+        tx.oncomplete = function () { res(); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
   function idbLoad() {
     return openDB().then(function (db) {
       return new Promise(function (res) {
@@ -530,11 +540,9 @@
     });
   }
 
-  // ФУНКЦИЯ АВТО-ЗАПРОСА (Срабатывает при первом тапе по экрану)
   function requestPermissionIfNeeded() {
     if (!autoHandle || autoPermission === 'granted' || autoPermission === 'denied' || autoPermission === 'none') return;
     
-    // Если мы тут, значит статус 'prompt'. Запрашиваем разрешение.
     autoHandle.requestPermission({ mode: 'readwrite' }).then(function (p) {
       autoPermission = p;
       if (p === 'granted') {
@@ -609,6 +617,17 @@
       });
     }).catch(function (e) {
       if (e.name !== 'AbortError') setHint('⚠ Ошибка: ' + e.message);
+    });
+  }
+
+  function disableAutoBackup() {
+    idbDelete().then(function() {
+      autoHandle = null;
+      autoPermission = 'none';
+      updateAutoBackupUI();
+      setHint('🔌 Автобэкап отключён. Файл на телефоне остался.');
+    }).catch(function() {
+      setHint('⚠ Не удалось отключить автобэкап.');
     });
   }
 
@@ -732,6 +751,7 @@
 
   document.getElementById('btnExport').addEventListener('click', exportBackup);
 
+  // ОБНОВЛЕННАЯ ЛОГИКА КНОПКИ АВТОБЭКАПА (Вкл/Выкл)
   document.getElementById('btnAutoBackup').addEventListener('click', function () {
     setHint('');
     if (!autoHandle) {
@@ -739,7 +759,10 @@
     } else if (autoPermission !== 'granted') {
       requestAccess();
     } else {
-      exportBackup();
+      // Если уже включен - предлагаем отключить
+      if (confirm('Отключить автобэкап?\n\nФайл с вашими данными останется на телефоне, но новые изменения перестанут в него сохраняться. Вы всегда сможете включить его обратно.')) {
+        disableAutoBackup();
+      }
     }
   });
 
@@ -785,7 +808,7 @@
     setHint('');
     checkPermission();
     menuOverlay.classList.add('show');
-    requestPermissionIfNeeded(); // Запрос при клике на меню
+    requestPermissionIfNeeded();
   });
   document.getElementById('menuClose').addEventListener('click', function () {
     menuOverlay.classList.remove('show');
@@ -799,7 +822,6 @@
     checkPermission(); 
   });
 
-  // Глобальный слушатель: как только тапаем в любом месте, просим доступ (если надо)
   document.addEventListener('touchstart', requestPermissionIfNeeded, { once: true, passive: true });
   document.addEventListener('mousedown', requestPermissionIfNeeded, { once: true });
 
