@@ -10,7 +10,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.map(k => caches.delete(k))))  // сносим ВСЁ старое
+      .then(keys => Promise.all(keys.map(k => caches.delete(k))))
       .then(() => caches.open(CACHE))
       .then(c => c.addAll(FILES))
       .then(() => self.clients.claim())
