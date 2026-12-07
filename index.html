@@ -125,8 +125,6 @@
     font-size: 15px; font-weight: 700; color: #f3f4f6;
     font-variant-numeric: tabular-nums;
   }
-  .card.alltime { border-color: rgba(245, 158, 11, 0.28); }
-  .card.alltime .row b { color: #f59e0b; }
   .card.year { border-color: rgba(16, 185, 129, 0.3); }
   .card.year .row b { color: #34d399; }
 
@@ -157,6 +155,14 @@
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(16, 185, 129, 0.25);
     animation: modalPop .5s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
+  /* Отдельный стиль для рамки "Все время" */
+  .year-modal-card.alltime {
+    border-color: rgba(245, 158, 11, 0.45);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(245, 158, 11, 0.25);
+  }
+  .year-modal-card.alltime .card-title { color: #f59e0b; }
+  .year-modal-card.alltime .row b { color: #f59e0b; }
+
   @keyframes modalPop {
     0%   { opacity: 0; transform: scale(0.5) rotate(-6deg); }
     60%  { opacity: 1; transform: scale(1.05) rotate(2deg); }
@@ -185,6 +191,22 @@
     line-height: 1; padding: 0;
   }
   .year-modal-close:active { transform: scale(0.9); }
+
+  /* Стили для списка годов */
+  .year-btn {
+    padding: 12px;
+    background: #374151;
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 10px;
+    color: #f3f4f6;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    font-family: inherit;
+    transition: background .15s;
+  }
+  .year-btn:active { background: #4b5563; transform: scale(0.98); }
 
   .overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,0.6);
@@ -248,7 +270,7 @@
       <span class="menu-dot" id="menuDot"></span>☰
     </button>
   </div>
-  <div class="app-subtitle">учёт рабочих дней и часов · v1.6</div>
+  <div class="app-subtitle">учёт рабочих дней и часов · v1.8</div>
 
   <header>
     <button class="nav-btn" id="prev">‹</button>
@@ -278,13 +300,6 @@
     </div>
   </div>
 
-  <div class="card alltime">
-    <div class="card-title">Итого за всё время</div>
-    <div class="row"><span>Рабочих смен</span><b id="allShifts">0</b></div>
-    <div class="row"><span>Отработано часов</span><b id="allHours">0 ч</b></div>
-    <div class="row"><span>Заработано</span><b id="allEarned">0 ₽</b></div>
-  </div>
-
   <div class="card year" id="yearCard" style="display:none">
     <div class="card-title" id="yearTitle">Итоги за год</div>
     <div class="row"><span>Рабочих смен</span><b id="yearShifts">0</b></div>
@@ -295,6 +310,7 @@
 
 <canvas id="fireworksCanvas"></canvas>
 
+<!-- Модалка Итоги за год (праздничная) -->
 <div class="year-modal-overlay" id="yearModalOverlay">
   <div class="year-modal-card">
     <button class="year-modal-close" id="yearModalClose" aria-label="Закрыть">✕</button>
@@ -302,6 +318,28 @@
     <div class="row"><span>Рабочих смен</span><b id="ymYearShifts">0</b></div>
     <div class="row"><span>Выходных</span><b id="ymYearOff">0</b></div>
     <div class="row"><span>Заработано</span><b id="ymYearEarned">0 ₽</b></div>
+  </div>
+</div>
+
+<!-- Модалка Итоги за всё время -->
+<div class="year-modal-overlay" id="allTimeModalOverlay">
+  <div class="year-modal-card alltime">
+    <button class="year-modal-close" id="allTimeModalClose" aria-label="Закрыть">✕</button>
+    <div class="card-title">Итого за всё время</div>
+    <div class="row"><span>Рабочих смен</span><b id="allTimeShifts">0</b></div>
+    <div class="row"><span>Отработано часов</span><b id="allTimeHours">0 ч</b></div>
+    <div class="row"><span>Заработано</span><b id="allTimeEarned">0 ₽</b></div>
+  </div>
+</div>
+
+<!-- Модалка выбора года для просмотра -->
+<div class="year-modal-overlay" id="yearSelectModalOverlay">
+  <div class="year-modal-card" style="padding: 20px;">
+    <button class="year-modal-close" id="yearSelectModalClose" aria-label="Закрыть">✕</button>
+    <div class="card-title" style="color: #f3f4f6;">Выберите год</div>
+    <div id="yearList" style="display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow-y: auto; margin-top: 10px;">
+      <!-- Сюда будут добавляться кнопки годов -->
+    </div>
   </div>
 </div>
 
@@ -321,6 +359,8 @@
   <div class="sheet">
     <div class="sheet-title"><b>Данные графика</b></div>
     <div class="menu-actions">
+      <button class="menu-action" id="btnAllTime"><span class="menu-icon">📊</span>Итоги за всё время</button>
+      <button class="menu-action" id="btnYearStats"><span class="menu-icon">📅</span>Итоги за год</button>
       <button class="menu-action" id="btnExport"><span class="menu-icon">📤</span>Сохранить бэкап</button>
       <button class="menu-action" id="btnRestore"><span class="menu-icon">📥</span>Восстановить из файла</button>
       <button class="menu-action" id="btnAutoBackup"><span class="menu-icon">⚡</span>Включить автобэкап</button>
@@ -359,6 +399,8 @@
   var sheetTitle = document.getElementById('sheetTitle');
   var yearCard = document.getElementById('yearCard');
   var menuOverlay = document.getElementById('menuOverlay');
+  var allTimeModalOverlay = document.getElementById('allTimeModalOverlay');
+  var yearSelectModalOverlay = document.getElementById('yearSelectModalOverlay');
 
   function pad(n) { return String(n).padStart(2, '0'); }
   function keyFor(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
@@ -509,6 +551,73 @@
     setHint('✅ Бэкап сохранён в загрузки.');
   }
 
+  // ================== Кнопки меню ==================
+  
+  document.getElementById('btnAllTime').addEventListener('click', function () {
+    menuOverlay.classList.remove('show');
+    var allWork = allWorkCount();
+    document.getElementById('allTimeShifts').textContent = fmtNum(allWork);
+    document.getElementById('allTimeHours').textContent = fmtNum(allWork * HOURS_PER_SHIFT) + ' ч';
+    document.getElementById('allTimeEarned').textContent = fmtMoney(allWork * PAY_PER_SHIFT);
+    allTimeModalOverlay.classList.add('show');
+  });
+
+  document.getElementById('btnYearStats').addEventListener('click', function () {
+    menuOverlay.classList.remove('show');
+    openYearSelect();
+  });
+
+  function openYearSelect() {
+    var years = {};
+    for (var k in data) {
+      if (data[k] === 'work' || data[k] === 'off') {
+        years[k.split('-')[0]] = true;
+      }
+    }
+    var yearList = document.getElementById('yearList');
+    yearList.innerHTML = '';
+    var sortedYears = Object.keys(years).sort().reverse(); // новые сверху
+    
+    if (sortedYears.length === 0) {
+      yearList.innerHTML = '<div style="text-align:center;color:#9ca3af;padding:20px;font-size:14px;">Нет отмеченных дней</div>';
+    } else {
+      sortedYears.forEach(function(y) {
+        var btn = document.createElement('button');
+        btn.className = 'year-btn';
+        btn.textContent = y + ' год';
+        btn.onclick = function() {
+          yearSelectModalOverlay.classList.remove('show');
+          showYearStats(y);
+        };
+        yearList.appendChild(btn);
+      });
+    }
+    yearSelectModalOverlay.classList.add('show');
+  }
+
+  function showYearStats(y) {
+    var ys = yearStats(y);
+    document.getElementById('yearModalTitle').textContent = 'Итоги за ' + y + ' год';
+    document.getElementById('ymYearShifts').textContent = fmtNum(ys.work);
+    document.getElementById('ymYearOff').textContent = fmtNum(ys.off);
+    document.getElementById('ymYearEarned').textContent = fmtMoney(ys.work * PAY_PER_SHIFT);
+    document.getElementById('yearModalOverlay').classList.add('show');
+  }
+
+  document.getElementById('yearSelectModalClose').addEventListener('click', function () {
+    yearSelectModalOverlay.classList.remove('show');
+  });
+  yearSelectModalOverlay.addEventListener('click', function (e) {
+    if (e.target === yearSelectModalOverlay) yearSelectModalOverlay.classList.remove('show');
+  });
+
+  document.getElementById('allTimeModalClose').addEventListener('click', function () {
+    allTimeModalOverlay.classList.remove('show');
+  });
+  allTimeModalOverlay.addEventListener('click', function (e) {
+    if (e.target === allTimeModalOverlay) allTimeModalOverlay.classList.remove('show');
+  });
+
   document.getElementById('btnExport').addEventListener('click', exportBackup);
 
   document.getElementById('btnRestore').addEventListener('click', function () {
@@ -581,11 +690,13 @@
     }
     return { work: work, off: off, total: total };
   }
+  
   function allWorkCount() {
     var w = 0;
     for (var k in data) if (data[k] === 'work') w++;
     return w;
   }
+  
   function fillYearCard(y, ys) {
     document.getElementById('yearTitle').textContent = 'Итоги за ' + y + ' год';
     document.getElementById('yearShifts').textContent = fmtNum(ys.work);
@@ -636,15 +747,11 @@
     document.getElementById('statLeft').textContent = left;
     document.getElementById('monthEarned').textContent = fmtMoney(work * PAY_PER_SHIFT);
 
-    var allWork = allWorkCount();
-    document.getElementById('allShifts').textContent = fmtNum(allWork);
-    document.getElementById('allHours').textContent = fmtNum(allWork * HOURS_PER_SHIFT) + ' ч';
-    document.getElementById('allEarned').textContent = fmtMoney(allWork * PAY_PER_SHIFT);
-
     var dec31Key = y + '-12-31';
     var isDec31Marked = (data[dec31Key] === 'work' || data[dec31Key] === 'off');
     var isTodayDec31 = (today.getFullYear() === y && today.getMonth() === 11 && today.getDate() === 31);
 
+    // Если 31 декабря отмечено ИЛИ сегодня 31 декабря - показываем карточку
     if (isDec31Marked || isTodayDec31) {
       var ys = yearStats(y);
       fillYearCard(y, ys);
@@ -657,6 +764,7 @@
         yearCard.classList.add('pop');
       }
     } else {
+      // В новом году или если 31 дек не отмечено - скрываем карточку
       yearCard.style.display = 'none';
     }
     initialRender = false;
@@ -812,7 +920,7 @@
 
   var touchX = null, touchY = null;
   document.addEventListener('touchstart', function (e) {
-    if (overlay.classList.contains('show') || menuOverlay.classList.contains('show') || modalShowing) return;
+    if (overlay.classList.contains('show') || menuOverlay.classList.contains('show') || allTimeModalOverlay.classList.contains('show') || yearSelectModalOverlay.classList.contains('show') || modalShowing) return;
     touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
   }, { passive: true });
   document.addEventListener('touchend', function (e) {
