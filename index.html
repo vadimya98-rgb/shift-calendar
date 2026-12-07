@@ -221,7 +221,6 @@
     font-size: 14px; padding: 10px 20px; cursor: pointer; font-family: inherit;
   }
 
-  /* меню бэкапа */
   .menu-actions { display: flex; flex-direction: column; gap: 8px; }
   .menu-action {
     display: flex; align-items: center; gap: 12px;
@@ -249,7 +248,7 @@
       <span class="menu-dot" id="menuDot"></span>☰
     </button>
   </div>
-  <div class="app-subtitle">учёт рабочих дней и часов · v1.5</div>
+  <div class="app-subtitle">учёт рабочих дней и часов · v1.6</div>
 
   <header>
     <button class="nav-btn" id="prev">‹</button>
@@ -350,7 +349,6 @@
   var view = new Date();
   view.setDate(1);
   var selectedKey = null;
-  var prevYearComplete = {};
   var initialRender = true;
   var modalShowing = false;
   var fireworksStopFn = null;
@@ -511,7 +509,6 @@
     setHint('✅ Бэкап сохранён в загрузки.');
   }
 
-  // ================== Кнопки меню ==================
   document.getElementById('btnExport').addEventListener('click', exportBackup);
 
   document.getElementById('btnRestore').addEventListener('click', function () {
@@ -568,7 +565,6 @@
     if (e.target === menuOverlay) menuOverlay.classList.remove('show');
   });
 
-  // Init backup handle
   idbLoad().then(function (h) { autoHandle = h; updateDot(); });
 
   // ================== Календарь ==================
@@ -583,7 +579,7 @@
         else if (s === 'off') off++;
       }
     }
-    return { work: work, off: off, total: total, complete: (work + off) === total };
+    return { work: work, off: off, total: total };
   }
   function allWorkCount() {
     var w = 0;
@@ -645,12 +641,13 @@
     document.getElementById('allHours').textContent = fmtNum(allWork * HOURS_PER_SHIFT) + ' ч';
     document.getElementById('allEarned').textContent = fmtMoney(allWork * PAY_PER_SHIFT);
 
-    var ys = yearStats(y);
-    var wasComplete = !!prevYearComplete[y];
+    var dec31Key = y + '-12-31';
+    var isDec31Marked = (data[dec31Key] === 'work' || data[dec31Key] === 'off');
+    var isTodayDec31 = (today.getFullYear() === y && today.getMonth() === 11 && today.getDate() === 31);
 
-    if (ys.complete) {
+    if (isDec31Marked || isTodayDec31) {
+      var ys = yearStats(y);
       fillYearCard(y, ys);
-      if (!wasComplete && !initialRender) showYearModal(y, ys);
       if (modalShowing) {
         yearCard.style.display = 'none';
       } else if (yearCard.style.display === 'none') {
@@ -659,10 +656,8 @@
         void yearCard.offsetWidth;
         yearCard.classList.add('pop');
       }
-      prevYearComplete[y] = true;
     } else {
       yearCard.style.display = 'none';
-      prevYearComplete[y] = false;
     }
     initialRender = false;
   }
@@ -677,6 +672,7 @@
     document.getElementById('yearModalOverlay').classList.add('show');
     fireworksStopFn = startFireworks();
   }
+
   function closeYearModal() {
     modalShowing = false;
     document.getElementById('yearModalOverlay').classList.remove('show');
@@ -772,20 +768,38 @@
     overlay.classList.remove('show');
     selectedKey = null;
   }
+
   var opts = document.querySelectorAll('.opt');
   for (var i = 0; i < opts.length; i++) {
     (function (btn) {
       btn.addEventListener('click', function () {
         if (!selectedKey) return;
         var act = btn.dataset.act;
-        if (act === 'clear') delete data[selectedKey];
-        else data[selectedKey] = act;
+        var isDec31 = selectedKey.endsWith('-12-31');
+        var y = parseInt(selectedKey.split('-')[0], 10);
+
+        if (act === 'clear') {
+          delete data[selectedKey];
+        } else {
+          data[selectedKey] = act;
+        }
         persist();
         closeSheet();
-        render();
+
+        if (isDec31 && act !== 'clear') {
+          var ys = yearStats(y);
+          fillYearCard(y, ys);
+          render();
+          setTimeout(function () {
+            showYearModal(y, ys);
+          }, 300);
+        } else {
+          render();
+        }
       });
     })(opts[i]);
   }
+
   document.getElementById('closeBtn').addEventListener('click', closeSheet);
   overlay.addEventListener('click', function (e) { if (e.target === overlay) closeSheet(); });
 
@@ -811,6 +825,20 @@
     }
     touchX = touchY = null;
   });
+
+  // Проверка на первый запуск 31 декабря
+  var initYear = view.getFullYear();
+  var now = new Date();
+  if (now.getFullYear() === initYear && now.getMonth() === 11 && now.getDate() === 31) {
+    var celebratedKey = 'dec31_celebrated_' + initYear;
+    if (!localStorage.getItem(celebratedKey)) {
+      localStorage.setItem(celebratedKey, 'true');
+      setTimeout(function () {
+        var ys = yearStats(initYear);
+        showYearModal(initYear, ys);
+      }, 800);
+    }
+  }
 
   render();
 })();
