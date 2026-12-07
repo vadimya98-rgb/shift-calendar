@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#111827">
 <title>График смен</title>
-
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -13,100 +12,68 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="График смен">
-
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #111827;
-    color: #f3f4f6;
-    min-height: 100vh;
-    user-select: none;
-    -webkit-user-select: none;
+    background: #111827; color: #f3f4f6; min-height: 100vh;
+    user-select: none; -webkit-user-select: none;
   }
-  .app {
-    max-width: 500px;
-    margin: 0 auto;
-    padding: 10px;
-    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  .app { max-width: 500px; margin: 0 auto; padding: 10px;
+         padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+
+  .app-topbar {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    min-height: 38px; padding: 4px 0 0;
   }
   .app-title {
-    text-align: center;
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    color: #f59e0b;
-    padding: 6px 0 2px;
-    text-transform: uppercase;
+    flex: 1; text-align: center; font-size: 20px; font-weight: 800;
+    letter-spacing: 1px; color: #f59e0b; text-transform: uppercase;
   }
+  .menu-btn {
+    background: #1f2937; border: 1px solid rgba(255,255,255,0.08); color: #d1d5db;
+    width: 38px; height: 38px; border-radius: 10px; font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .menu-btn:active { transform: scale(0.95); }
+  .menu-dot {
+    position: absolute; top: 3px; right: 3px; width: 8px; height: 8px;
+    background: #10b981; border-radius: 50%; display: none;
+    box-shadow: 0 0 6px #10b981;
+  }
+  .menu-dot.show { display: block; }
   .app-subtitle {
-    text-align: center;
-    font-size: 10px;
-    color: #6b7280;
-    margin-bottom: 10px;
-    letter-spacing: 0.5px;
+    text-align: center; font-size: 10px; color: #6b7280;
+    margin-bottom: 10px; letter-spacing: 0.5px;
   }
   header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 2px 2px 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 2px 2px 10px;
   }
   .month-title {
-    font-size: 18px;
-    font-weight: 700;
-    text-transform: capitalize;
-    text-align: center;
-    flex: 1;
+    font-size: 18px; font-weight: 700; text-transform: capitalize;
+    text-align: center; flex: 1;
   }
   .nav-btn {
-    background: #1f2937;
-    border: none;
-    color: #f3f4f6;
-    width: 40px; height: 40px;
-    border-radius: 10px;
-    font-size: 18px;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    transition: background .15s;
+    background: #1f2937; border: none; color: #f3f4f6;
+    width: 40px; height: 40px; border-radius: 10px; font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: background .15s;
   }
   .nav-btn:active { background: #374151; transform: scale(0.95); }
-  .weekdays {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 5px;
-    margin-bottom: 5px;
-  }
+  .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 5px; }
   .weekdays div {
-    text-align: center;
-    font-size: 11px;
-    font-weight: 600;
-    color: #9ca3af;
-    padding: 3px 0;
-    text-transform: uppercase;
+    text-align: center; font-size: 11px; font-weight: 600; color: #9ca3af;
+    padding: 3px 0; text-transform: uppercase;
   }
   .weekdays .we { color: #f87171; }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 5px;
-  }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
   .day {
-    aspect-ratio: 1 / 1;
-    border-radius: 10px;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.06);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    position: relative;
-    transition: transform .1s, background .2s;
-    font-size: 15px;
-    font-weight: 600;
+    aspect-ratio: 1 / 1; border-radius: 10px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; transition: transform .1s, background .2s;
+    font-size: 15px; font-weight: 600;
   }
   .day:active { transform: scale(0.92); }
   .day.empty { background: transparent; border: none; pointer-events: none; }
@@ -116,83 +83,46 @@
   .day .num { line-height: 1; }
   .day .tag { font-size: 8px; font-weight: 700; margin-top: 1px; letter-spacing: .5px; opacity: 0.85; }
 
-  /* ── Рамка №1: статистика месяца ── */
   .month-card {
-    margin-top: 10px;
-    padding: 10px;
-    background: #1f2937;
-    border: 1px solid rgba(255,255,255,0.06);
-    border-radius: 12px;
+    margin-top: 10px; padding: 10px; background: #1f2937;
+    border: 1px solid rgba(255,255,255,0.06); border-radius: 12px;
   }
-  .stats {
-    display: flex;
-    justify-content: space-around;
-    gap: 2px;
-  }
+  .stats { display: flex; justify-content: space-around; gap: 2px; }
   .stat { text-align: center; flex: 1; min-width: 0; }
   .stat .val {
-    font-size: 19px;
-    font-weight: 800;
-    display: block;
-    line-height: 1.1;
+    font-size: 19px; font-weight: 800; display: block; line-height: 1.1;
     font-variant-numeric: tabular-nums;
   }
   .stat.work .val { color: #f59e0b; }
   .stat.off .val { color: #10b981; }
   .stat .lbl {
-    font-size: 9px;
-    color: #9ca3af;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-    display: block;
-    margin-top: 2px;
+    font-size: 9px; color: #9ca3af; text-transform: uppercase;
+    letter-spacing: 0.3px; display: block; margin-top: 2px;
   }
   .month-earned {
-    margin-top: 9px;
-    padding-top: 8px;
+    margin-top: 9px; padding-top: 8px;
     border-top: 1px solid rgba(255,255,255,0.06);
-    text-align: center;
-    font-size: 11px;
-    color: #d1d5db;
-    line-height: 1.4;
+    text-align: center; font-size: 11px; color: #d1d5db; line-height: 1.4;
   }
   .month-earned .earned-label { color: #9ca3af; }
-  .month-earned .earned-main {
-    color: #f59e0b;
-    font-weight: 800;
-    font-size: 13px;
-  }
+  .month-earned .earned-main { color: #f59e0b; font-weight: 800; font-size: 13px; }
   .month-earned .earned-sep { color: #6b7280; margin: 0 4px; }
   .month-earned .earned-sub { color: #9ca3af; }
 
-  /* ── Общие карточки ── */
   .card {
-    margin-top: 8px;
-    padding: 10px 12px;
-    background: #1f2937;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.06);
+    margin-top: 8px; padding: 10px 12px; background: #1f2937;
+    border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.06);
   }
   .card-title {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: #9ca3af;
-    margin-bottom: 5px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.6px; color: #9ca3af; margin-bottom: 5px;
   }
   .card .row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 3px 0;
-    font-size: 13px;
-    color: #d1d5db;
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 3px 0; font-size: 13px; color: #d1d5db;
   }
   .card .row b {
-    font-size: 15px;
-    font-weight: 700;
-    color: #f3f4f6;
+    font-size: 15px; font-weight: 700; color: #f3f4f6;
     font-variant-numeric: tabular-nums;
   }
   .card.alltime { border-color: rgba(245, 158, 11, 0.28); }
@@ -206,39 +136,24 @@
   }
   .card.year.pop { animation: popIn .38s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
-  /* ── Модалка итогов года + салют ── */
   #fireworksCanvas {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: 190;
-    pointer-events: none;
-    display: none;
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    z-index: 190; pointer-events: none; display: none;
     background: rgba(17, 24, 39, 0.55);
   }
   #fireworksCanvas.show { display: block; }
 
   .year-modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 200;
-    padding: 24px;
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+    display: none; align-items: center; justify-content: center;
+    z-index: 200; padding: 24px;
   }
   .year-modal-overlay.show { display: flex; }
-
   .year-modal-card {
-    position: relative;
-    background: #1f2937;
+    position: relative; background: #1f2937;
     border: 1.5px solid rgba(16, 185, 129, 0.45);
-    border-radius: 16px;
-    padding: 20px 18px 14px;
-    width: 100%;
-    max-width: 320px;
+    border-radius: 16px; padding: 20px 18px 14px;
+    width: 100%; max-width: 320px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(16, 185, 129, 0.25);
     animation: modalPop .5s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
@@ -248,118 +163,93 @@
     100% { opacity: 1; transform: scale(1) rotate(0); }
   }
   .year-modal-card .card-title {
-    font-size: 12px;
-    color: #34d399;
-    text-align: center;
-    margin-bottom: 10px;
+    font-size: 12px; color: #34d399; text-align: center; margin-bottom: 10px;
   }
   .year-modal-card .row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 6px 0;
-    font-size: 14px;
-    color: #d1d5db;
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 6px 0; font-size: 14px; color: #d1d5db;
     border-bottom: 1px solid rgba(255,255,255,0.05);
   }
   .year-modal-card .row:last-of-type { border-bottom: none; }
   .year-modal-card .row b {
-    font-size: 18px;
-    font-weight: 800;
-    color: #34d399;
+    font-size: 18px; font-weight: 800; color: #34d399;
     font-variant-numeric: tabular-nums;
   }
   .year-modal-close {
-    position: absolute;
-    top: -10px;
-    right: -10px;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: #ef4444;
-    color: white;
-    border: 2px solid #111827;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
+    position: absolute; top: -10px; right: -10px;
+    width: 34px; height: 34px; border-radius: 50%;
+    background: #ef4444; color: white; border: 2px solid #111827;
+    font-size: 15px; font-weight: 700; cursor: pointer;
     box-shadow: 0 4px 14px rgba(239, 68, 68, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-    padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1; padding: 0;
   }
   .year-modal-close:active { transform: scale(0.9); }
 
-  /* ── Sheet отметок ── */
   .overlay {
-    position: fixed; inset: 0;
-    background: rgba(0,0,0,0.6);
-    display: none;
-    align-items: flex-end;
-    justify-content: center;
-    z-index: 100;
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    display: none; align-items: flex-end; justify-content: center; z-index: 100;
   }
   .overlay.show { display: flex; }
   .sheet {
-    background: #1f2937;
-    width: 100%;
-    max-width: 500px;
+    background: #1f2937; width: 100%; max-width: 500px;
     border-radius: 20px 20px 0 0;
     padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
   }
   .sheet-title {
-    text-align: center;
-    font-size: 15px;
-    color: #9ca3af;
-    margin-bottom: 16px;
+    text-align: center; font-size: 15px; color: #9ca3af; margin-bottom: 16px;
   }
   .sheet-title b { color: #f3f4f6; font-size: 18px; }
-  .options {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .opt {
-    padding: 18px 10px;
-    border-radius: 14px;
-    border: none;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    font-family: inherit;
+    padding: 18px 10px; border-radius: 14px; border: none;
+    font-size: 16px; font-weight: 700; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 4px; font-family: inherit;
   }
   .opt:active { transform: scale(0.95); }
   .opt .sub { font-size: 11px; font-weight: 500; opacity: 0.7; }
   .opt.work { background: #f59e0b; color: #1f2937; }
   .opt.off { background: #10b981; color: #052e1a; }
   .opt.clear {
-    grid-column: 1 / -1;
-    background: #374151;
-    color: #d1d5db;
-    padding: 14px;
-    font-size: 14px;
+    grid-column: 1 / -1; background: #374151; color: #d1d5db;
+    padding: 14px; font-size: 14px;
   }
   .close-row { margin-top: 12px; text-align: center; }
   .close-row button {
-    background: transparent;
-    border: none;
-    color: #9ca3af;
-    font-size: 14px;
-    padding: 10px 20px;
-    cursor: pointer;
-    font-family: inherit;
+    background: transparent; border: none; color: #9ca3af;
+    font-size: 14px; padding: 10px 20px; cursor: pointer; font-family: inherit;
   }
+
+  /* меню бэкапа */
+  .menu-actions { display: flex; flex-direction: column; gap: 8px; }
+  .menu-action {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; background: #374151; border: none;
+    border-radius: 12px; color: #f3f4f6; font-size: 15px; font-weight: 600;
+    font-family: inherit; cursor: pointer; text-align: left;
+  }
+  .menu-action:active { transform: scale(0.98); }
+  .menu-action .menu-icon { font-size: 20px; }
+  .menu-action.danger { background: #7f1d1d; color: #fecaca; }
+  .menu-hint {
+    margin-top: 10px; padding: 10px 12px;
+    background: rgba(245, 158, 11, 0.1);
+    border-left: 3px solid #f59e0b; border-radius: 8px;
+    font-size: 11px; color: #fbbf24; line-height: 1.5; display: none;
+  }
+  .menu-hint.show { display: block; }
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="app-title">График смен</div>
-  <div class="app-subtitle">учёт рабочих дней и часов</div>
+  <div class="app-topbar">
+    <div class="app-title">График смен</div>
+    <button class="menu-btn" id="menuBtn" aria-label="Меню данных">
+      <span class="menu-dot" id="menuDot"></span>☰
+    </button>
+  </div>
+  <div class="app-subtitle">учёт рабочих дней и часов · v1.5</div>
 
   <header>
     <button class="nav-btn" id="prev">‹</button>
@@ -374,7 +264,6 @@
 
   <div class="grid" id="grid"></div>
 
-  <!-- Рамка №1: статистика месяца -->
   <div class="month-card">
     <div class="stats">
       <div class="stat work"><span class="val" id="statHours">0</span><span class="lbl">раб. часов</span></div>
@@ -390,7 +279,6 @@
     </div>
   </div>
 
-  <!-- Рамка №2: итого за всё время -->
   <div class="card alltime">
     <div class="card-title">Итого за всё время</div>
     <div class="row"><span>Рабочих смен</span><b id="allShifts">0</b></div>
@@ -398,7 +286,6 @@
     <div class="row"><span>Заработано</span><b id="allEarned">0 ₽</b></div>
   </div>
 
-  <!-- Рамка №3: итоги за год (в обычном месте) -->
   <div class="card year" id="yearCard" style="display:none">
     <div class="card-title" id="yearTitle">Итоги за год</div>
     <div class="row"><span>Рабочих смен</span><b id="yearShifts">0</b></div>
@@ -407,10 +294,8 @@
   </div>
 </div>
 
-<!-- Салют -->
 <canvas id="fireworksCanvas"></canvas>
 
-<!-- Модалка итогов года -->
 <div class="year-modal-overlay" id="yearModalOverlay">
   <div class="year-modal-card">
     <button class="year-modal-close" id="yearModalClose" aria-label="Закрыть">✕</button>
@@ -421,7 +306,6 @@
   </div>
 </div>
 
-<!-- Sheet отметок -->
 <div class="overlay" id="overlay">
   <div class="sheet">
     <div class="sheet-title" id="sheetTitle"></div>
@@ -434,16 +318,28 @@
   </div>
 </div>
 
+<div class="overlay" id="menuOverlay">
+  <div class="sheet">
+    <div class="sheet-title"><b>Данные графика</b></div>
+    <div class="menu-actions">
+      <button class="menu-action" id="btnExport"><span class="menu-icon">📤</span>Сохранить бэкап</button>
+      <button class="menu-action" id="btnRestore"><span class="menu-icon">📥</span>Восстановить из файла</button>
+      <button class="menu-action" id="btnAutoBackup"><span class="menu-icon">⚡</span>Включить автобэкап</button>
+      <button class="menu-action danger" id="btnClear"><span class="menu-icon">🗑</span>Сбросить все отметки</button>
+    </div>
+    <div class="menu-hint" id="menuHint"></div>
+    <div class="close-row"><button id="menuClose">Закрыть</button></div>
+  </div>
+</div>
+<input type="file" id="importFile" accept="application/json,.json" style="display:none;">
+
 <script>
 (function () {
-  var STORAGE_KEY = 'wb_schedule_v1';   // не меняем — данные сохранятся!
+  var STORAGE_KEY = 'wb_schedule_v1';
   var HOURS_PER_SHIFT = 11;
-
-  /* ── Зарплата ─────────────────────────────────────────────── */
   var SALARY_PER_MONTH = 31195;
   var NORM_SHIFTS_PER_MONTH = 15;
   var PAY_PER_SHIFT = SALARY_PER_MONTH / NORM_SHIFTS_PER_MONTH;
-  /* ─────────────────────────────────────────────────────────── */
 
   var MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь',
                 'Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
@@ -454,26 +350,228 @@
   var view = new Date();
   view.setDate(1);
   var selectedKey = null;
+  var prevYearComplete = {};
+  var initialRender = true;
+  var modalShowing = false;
+  var fireworksStopFn = null;
 
   var grid = document.getElementById('grid');
   var monthTitle = document.getElementById('monthTitle');
   var overlay = document.getElementById('overlay');
   var sheetTitle = document.getElementById('sheetTitle');
   var yearCard = document.getElementById('yearCard');
-
-  var prevYearComplete = {};   // { '2025': true/false }
-  var initialRender = true;
-  var modalShowing = false;
-  var fireworksStopFn = null;
+  var menuOverlay = document.getElementById('menuOverlay');
 
   function pad(n) { return String(n).padStart(2, '0'); }
   function keyFor(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
   function fmtNum(n) { return Math.round(n).toLocaleString('ru-RU'); }
   function fmtMoney(n) { return fmtNum(n) + ' ₽'; }
 
-  document.getElementById('earnedSub').textContent =
-    '≈ ' + fmtNum(PAY_PER_SHIFT) + ' ₽ в смену';
+  document.getElementById('earnedSub').textContent = '≈ ' + fmtNum(PAY_PER_SHIFT) + ' ₽ в смену';
 
+  // ================== Бэкап ==================
+  var DB_NAME = 'sched_backup';
+  var DB_STORE = 'handles';
+  var BK_KEY = 'file';
+  var autoHandle = null;
+  var backupTimer = null;
+
+  function openDB() {
+    return new Promise(function (res, rej) {
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function (e) {
+        var db = e.target.result;
+        if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+      };
+      req.onsuccess = function (e) { res(e.target.result); };
+      req.onerror = function (e) { rej(e.target.error); };
+    });
+  }
+  function idbSave(handle) {
+    return openDB().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(handle, BK_KEY);
+        tx.oncomplete = function () { res(); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function idbLoad() {
+    return openDB().then(function (db) {
+      return new Promise(function (res) {
+        var tx = db.transaction(DB_STORE, 'readonly');
+        var req = tx.objectStore(DB_STORE).get(BK_KEY);
+        req.onsuccess = function () { res(req.result || null); };
+        req.onerror = function () { res(null); };
+      });
+    }).catch(function () { return null; });
+  }
+
+  function setHint(text) {
+    var el = document.getElementById('menuHint');
+    if (!el) return;
+    if (text) { el.textContent = text; el.classList.add('show'); }
+    else { el.textContent = ''; el.classList.remove('show'); }
+  }
+  function updateDot() {
+    var dot = document.getElementById('menuDot');
+    if (!autoHandle) { dot.classList.remove('show'); return; }
+    autoHandle.queryPermission({ mode: 'readwrite' }).then(function (p) {
+      dot.classList.toggle('show', p === 'granted');
+    }).catch(function () { dot.classList.remove('show'); });
+  }
+
+  function buildBackup() {
+    return JSON.stringify({
+      version: 1, app: 'schedule',
+      exportedAt: new Date().toISOString(),
+      data: data
+    }, null, 2);
+  }
+  function extractMarks(parsed) {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    var src = (parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data))
+      ? parsed.data : parsed;
+    var out = {};
+    for (var k in src) {
+      if (src[k] === 'work' || src[k] === 'off') out[k] = src[k];
+    }
+    return out;
+  }
+  function writeToHandle(handle, text) {
+    return handle.createWritable().then(function (w) {
+      return w.write(text).then(function () { return w.close(); });
+    });
+  }
+  function autoBackupWrite() {
+    if (!autoHandle) return;
+    clearTimeout(backupTimer);
+    backupTimer = setTimeout(function () {
+      autoHandle.queryPermission({ mode: 'readwrite' }).then(function (p) {
+        if (p === 'granted') return writeToHandle(autoHandle, buildBackup());
+      }).catch(function () {});
+    }, 500);
+  }
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+    autoBackupWrite();
+  }
+
+  function enableAutoBackup() {
+    if (!window.showSaveFilePicker) {
+      setHint('⚠ Автобэкап работает в Chrome (Android/ПК). Пользуйся «Сохранить/Восстановить».');
+      return;
+    }
+    window.showSaveFilePicker({
+      suggestedName: 'schedule-backup.json',
+      types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }]
+    }).then(function (handle) {
+      return writeToHandle(handle, buildBackup()).then(function () {
+        return idbSave(handle).then(function () {
+          autoHandle = handle;
+          updateDot();
+          setHint('✅ Автобэкап включён. Все изменения сохраняются в «' + handle.name + '».');
+        });
+      });
+    }).catch(function (e) {
+      if (e.name !== 'AbortError') setHint('⚠ Ошибка: ' + e.message);
+    });
+  }
+
+  function tryRestoreFromHandle() {
+    if (!autoHandle) return Promise.resolve(false);
+    return autoHandle.queryPermission({ mode: 'readwrite' }).then(function (p) {
+      if (p !== 'granted') return autoHandle.requestPermission({ mode: 'readwrite' });
+      return p;
+    }).then(function (p) {
+      if (p !== 'granted') return false;
+      return autoHandle.getFile().then(function (f) { return f.text(); }).then(function (txt) {
+        var marks = extractMarks(JSON.parse(txt));
+        if (!marks) return false;
+        var count = 0;
+        for (var k in marks) { data[k] = marks[k]; count++; }
+        persist(); render();
+        setHint('✅ Восстановлено из автобэкапа: ' + count + ' отметок.');
+        return true;
+      });
+    }).catch(function () { return false; });
+  }
+
+  function exportBackup() {
+    var blob = new Blob([buildBackup()], { type: 'application/json' });
+    var a = document.createElement('a');
+    var d = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = 'schedule-backup-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    setHint('✅ Бэкап сохранён в загрузки.');
+  }
+
+  // ================== Кнопки меню ==================
+  document.getElementById('btnExport').addEventListener('click', exportBackup);
+
+  document.getElementById('btnRestore').addEventListener('click', function () {
+    setHint('');
+    tryRestoreFromHandle().then(function (ok) {
+      if (ok) return;
+      document.getElementById('importFile').click();
+    });
+  });
+
+  document.getElementById('btnAutoBackup').addEventListener('click', function () {
+    setHint('');
+    enableAutoBackup();
+  });
+
+  document.getElementById('btnClear').addEventListener('click', function () {
+    if (!confirm('Удалить ВСЕ отметки во всех месяцах и годах? Это необратимо.')) return;
+    data = {};
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    autoBackupWrite();
+    render();
+    setHint('🗑 Все отметки удалены.');
+  });
+
+  document.getElementById('importFile').addEventListener('change', function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(reader.result);
+        var marks = extractMarks(parsed);
+        if (!marks) throw new Error('bad');
+        var count = 0;
+        for (var k in marks) { data[k] = marks[k]; count++; }
+        persist(); render();
+        setHint('✅ Восстановлено отметок: ' + count + '.');
+      } catch (err) {
+        alert('Это не файл бэкапа графика или он повреждён.');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('menuBtn').addEventListener('click', function () {
+    setHint('');
+    menuOverlay.classList.add('show');
+  });
+  document.getElementById('menuClose').addEventListener('click', function () {
+    menuOverlay.classList.remove('show');
+  });
+  menuOverlay.addEventListener('click', function (e) {
+    if (e.target === menuOverlay) menuOverlay.classList.remove('show');
+  });
+
+  // Init backup handle
+  idbLoad().then(function (h) { autoHandle = h; updateDot(); });
+
+  // ================== Календарь ==================
   function yearStats(y) {
     var work = 0, off = 0, total = 0;
     for (var m = 0; m < 12; m++) {
@@ -487,13 +585,11 @@
     }
     return { work: work, off: off, total: total, complete: (work + off) === total };
   }
-
   function allWorkCount() {
     var w = 0;
     for (var k in data) if (data[k] === 'work') w++;
     return w;
   }
-
   function fillYearCard(y, ys) {
     document.getElementById('yearTitle').textContent = 'Итоги за ' + y + ' год';
     document.getElementById('yearShifts').textContent = fmtNum(ys.work);
@@ -510,7 +606,6 @@
     var firstDay = new Date(y, m, 1);
     var offset = (firstDay.getDay() + 6) % 7;
     var daysInMonth = new Date(y, m + 1, 0).getDate();
-
     var today = new Date();
     var todayKey = keyFor(today.getFullYear(), today.getMonth(), today.getDate());
 
@@ -521,137 +616,102 @@
     }
 
     var work = 0, off = 0, left = 0;
-
     for (var d = 1; d <= daysInMonth; d++) {
       (function (d) {
         var key = keyFor(y, m, d);
         var el = document.createElement('div');
         el.className = 'day';
-
         var status = data[key];
         if (status === 'work') { el.classList.add('work'); work++; }
         else if (status === 'off') { el.classList.add('off'); off++; }
         else { left++; }
-
         if (key === todayKey) el.classList.add('today');
-
         var tag = status === 'work' ? 'раб.' : status === 'off' ? 'вых.' : '';
         el.innerHTML = '<span class="num">' + d + '</span>' +
                        (tag ? '<span class="tag">' + tag + '</span>' : '');
-
         el.addEventListener('click', function () { openSheet(key, d); });
         grid.appendChild(el);
       })(d);
     }
 
-    // Статистика месяца
     document.getElementById('statHours').textContent = work * HOURS_PER_SHIFT;
     document.getElementById('statWork').textContent = work;
     document.getElementById('statOff').textContent = off;
     document.getElementById('statLeft').textContent = left;
     document.getElementById('monthEarned').textContent = fmtMoney(work * PAY_PER_SHIFT);
 
-    // Итого за всё время
     var allWork = allWorkCount();
     document.getElementById('allShifts').textContent = fmtNum(allWork);
     document.getElementById('allHours').textContent = fmtNum(allWork * HOURS_PER_SHIFT) + ' ч';
     document.getElementById('allEarned').textContent = fmtMoney(allWork * PAY_PER_SHIFT);
 
-    // Итоги за год
     var ys = yearStats(y);
     var wasComplete = !!prevYearComplete[y];
 
     if (ys.complete) {
       fillYearCard(y, ys);
-
-      if (!wasComplete && !initialRender) {
-        showYearModal(y, ys);
-      }
-
+      if (!wasComplete && !initialRender) showYearModal(y, ys);
       if (modalShowing) {
         yearCard.style.display = 'none';
-      } else {
-        if (yearCard.style.display === 'none') {
-          yearCard.style.display = 'block';
-          yearCard.classList.remove('pop');
-          void yearCard.offsetWidth;
-          yearCard.classList.add('pop');
-        }
+      } else if (yearCard.style.display === 'none') {
+        yearCard.style.display = 'block';
+        yearCard.classList.remove('pop');
+        void yearCard.offsetWidth;
+        yearCard.classList.add('pop');
       }
       prevYearComplete[y] = true;
     } else {
       yearCard.style.display = 'none';
       prevYearComplete[y] = false;
     }
-
     initialRender = false;
   }
 
-  /* ── Модалка итогов года + салют ─────────────────────────── */
   function showYearModal(y, ys) {
     modalShowing = true;
     yearCard.style.display = 'none';
-
     document.getElementById('yearModalTitle').textContent = 'Итоги за ' + y + ' год';
     document.getElementById('ymYearShifts').textContent = fmtNum(ys.work);
     document.getElementById('ymYearOff').textContent = fmtNum(ys.off);
     document.getElementById('ymYearEarned').textContent = fmtMoney(ys.work * PAY_PER_SHIFT);
-
     document.getElementById('yearModalOverlay').classList.add('show');
     fireworksStopFn = startFireworks();
   }
-
   function closeYearModal() {
     modalShowing = false;
     document.getElementById('yearModalOverlay').classList.remove('show');
     if (fireworksStopFn) { fireworksStopFn(); fireworksStopFn = null; }
-
-    render(); // покажет рамку в обычном месте с анимацией
+    render();
   }
-
   document.getElementById('yearModalClose').addEventListener('click', closeYearModal);
 
-  /* ── Салют ───────────────────────────────────────────────── */
+  // ================== Салют ==================
   function startFireworks() {
     var canvas = document.getElementById('fireworksCanvas');
     var ctx = canvas.getContext('2d');
     canvas.classList.add('show');
-
     var W, H, dpr;
     function resize() {
       dpr = window.devicePixelRatio || 1;
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      canvas.style.width = W + 'px';
-      canvas.style.height = H + 'px';
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     window.addEventListener('resize', resize);
-
-    var particles = [];
-    var rockets = [];
-    var animId = null;
-    var frame = 0;
-    var colors = ['#f59e0b', '#fbbf24', '#ef4444', '#10b981',
-                  '#3b82f6', '#a855f7', '#ec4899', '#ffffff'];
-
+    var particles = [], rockets = [], animId = null, frame = 0;
+    var colors = ['#f59e0b','#fbbf24','#ef4444','#10b981','#3b82f6','#a855f7','#ec4899','#ffffff'];
     function launch() {
       var x = W * (0.15 + Math.random() * 0.7);
       var ty = H * (0.15 + Math.random() * 0.35);
       var tx = x + (Math.random() - 0.5) * W * 0.25;
       var frames = 45 + Math.random() * 20;
       rockets.push({
-        x: x, y: H,
-        vx: (tx - x) / frames,
-        vy: (ty - H) / frames,
-        life: frames,
-        color: colors[Math.floor(Math.random() * colors.length)]
+        x: x, y: H, vx: (tx - x) / frames, vy: (ty - H) / frames,
+        life: frames, color: colors[Math.floor(Math.random() * colors.length)]
       });
     }
-
     function explode(x, y, baseColor) {
       var count = 55 + Math.floor(Math.random() * 40);
       for (var i = 0; i < count; i++) {
@@ -659,65 +719,40 @@
         var speed = 1.5 + Math.random() * 4.8;
         particles.push({
           x: x, y: y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 55 + Math.random() * 40,
-          maxLife: 95,
+          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          life: 55 + Math.random() * 40, maxLife: 95,
           color: Math.random() < 0.3 ? colors[Math.floor(Math.random() * colors.length)] : baseColor,
           size: 1.5 + Math.random() * 2.5
         });
       }
     }
-
     function tick() {
       ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = 'rgba(17, 24, 39, 0.22)';
       ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'lighter';
-
       frame++;
       if (frame % 16 === 0 && rockets.length < 7) launch();
-
       for (var i = rockets.length - 1; i >= 0; i--) {
         var r = rockets[i];
-        r.x += r.vx;
-        r.y += r.vy;
-        r.life--;
-        ctx.beginPath();
-        ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = '#fff';
-        ctx.fill();
-        if (r.life <= 0) {
-          explode(r.x, r.y, r.color);
-          rockets.splice(i, 1);
-        }
+        r.x += r.vx; r.y += r.vy; r.life--;
+        ctx.beginPath(); ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff'; ctx.fill();
+        if (r.life <= 0) { explode(r.x, r.y, r.color); rockets.splice(i, 1); }
       }
-
       for (var j = particles.length - 1; j >= 0; j--) {
         var p = particles[j];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.05;
-        p.vx *= 0.985;
-        p.vy *= 0.985;
+        p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.985; p.vy *= 0.985;
         p.life--;
-
-        var alpha = Math.max(0, p.life / p.maxLife);
-        ctx.globalAlpha = alpha;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.fill();
-
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color; ctx.fill();
         if (p.life <= 0) particles.splice(j, 1);
       }
       ctx.globalAlpha = 1;
-
       animId = requestAnimationFrame(tick);
     }
-
     animId = requestAnimationFrame(tick);
-
     return function stop() {
       if (animId) cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
@@ -726,19 +761,17 @@
     };
   }
 
-  /* ── Sheet ───────────────────────────────────────────────── */
+  // ================== Sheet дня ==================
   function openSheet(key, dayNum) {
     selectedKey = key;
     var parts = key.split('-');
     sheetTitle.innerHTML = 'День <b>' + dayNum + '</b> — ' + MONTHS[+parts[1] - 1] + ' ' + parts[0];
     overlay.classList.add('show');
   }
-
   function closeSheet() {
     overlay.classList.remove('show');
     selectedKey = null;
   }
-
   var opts = document.querySelectorAll('.opt');
   for (var i = 0; i < opts.length; i++) {
     (function (btn) {
@@ -747,13 +780,12 @@
         var act = btn.dataset.act;
         if (act === 'clear') delete data[selectedKey];
         else data[selectedKey] = act;
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+        persist();
         closeSheet();
         render();
       });
     })(opts[i]);
   }
-
   document.getElementById('closeBtn').addEventListener('click', closeSheet);
   overlay.addEventListener('click', function (e) { if (e.target === overlay) closeSheet(); });
 
@@ -766,9 +798,8 @@
 
   var touchX = null, touchY = null;
   document.addEventListener('touchstart', function (e) {
-    if (overlay.classList.contains('show') || modalShowing) return;
-    touchX = e.touches[0].clientX;
-    touchY = e.touches[0].clientY;
+    if (overlay.classList.contains('show') || menuOverlay.classList.contains('show') || modalShowing) return;
+    touchX = e.touches[0].clientX; touchY = e.touches[0].clientY;
   }, { passive: true });
   document.addEventListener('touchend', function (e) {
     if (touchX === null) return;
@@ -784,10 +815,21 @@
   render();
 })();
 
+// ================== SW регистрация ==================
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js')
-      .then(function () { console.log('SW зарегистрирован'); })
+    var refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+      .then(function (reg) {
+        console.log('SW зарегистрирован');
+        reg.update().catch(function () {});
+        setTimeout(function () { reg.update().catch(function () {}); }, 3000);
+      })
       .catch(function (err) { console.log('SW error:', err); });
   });
 }
